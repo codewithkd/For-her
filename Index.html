@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Question…</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg1: #fff1f5;
+      --bg2: #ffe4ec;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #2b1720;
+      --muted: #7a4b5e;
+      --rose: #e11d48;
+      --rose-dark: #be123c;
+    }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      overflow: hidden;
+      position: relative;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(225, 29, 72, 0.14);
+      border-radius: 28px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(190, 18, 60, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+    .emojis {
+      font-size: 3.2rem;
+      letter-spacing: 0.3rem;
+      margin-bottom: 16px;
+      animation: floaty 2.8s ease-in-out infinite;
+    }
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      min-height: 1.4em;
+      margin-bottom: 26px;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 56px;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    #yesBtn {
+      background: linear-gradient(135deg, #fb7185, var(--rose));
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.28);
+    }
+    #yesBtn:hover {
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      transform: translateY(-2px);
+    }
+    #noBtn {
+      background: #f3e8ec;
+      color: var(--muted);
+    }
+    #noBtn:hover {
+      background: #ead6de;
+    }
+    .reveal {
+      display: none;
+      animation: popIn 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+    }
+    .reveal.show {
+      display: block;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .reveal p {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+    .reveal .italic {
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .claim-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff5f7;
+      border: 1px dashed rgba(225, 29, 72, 0.35);
+      color: var(--rose-dark);
+      font-weight: 600;
+      display: none;
+    }
+    .confetti {
+      position: fixed;
+      top: -20px;
+      font-size: 1.4rem;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="askView">
+      <div class="emojis" aria-hidden="true">🌸 🍫</div>
+      <h1>Are you excited to meet?</h1>
+      <p class="subtitle" id="teaseText">Choose wisely. The chocolates are watching.</p>
+      <div class="actions" id="actions">
+        <button id="yesBtn" type="button">Yes, obviously! 💕</button>
+        <button id="noBtn" type="button">No</button>
+      </div>
+    </div>
+
+    <div class="reveal" id="revealView">
+      <div class="emojis" aria-hidden="true">💐 🍫 ✨</div>
+      <p>I miss you.</p>
+      <p class="italic">I'm so excited to meet you.</p>
+      <button id="claimBtn" type="button" style="background:#2b1720;color:#fff;">
+        Claim your flowers &amp; chocolates
+      </button>
+      <div class="claim-box" id="claimBox">
+        Official reservation locked in: 1 bouquet + emergency chocolate stash. 🌹🍫
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const teaseText = document.getElementById("teaseText");
+    const askView = document.getElementById("askView");
+    const revealView = document.getElementById("revealView");
+    const claimBtn = document.getElementById("claimBtn");
+    const claimBox = document.getElementById("claimBox");
+
+    const noLines = [
+      "Nice try. That button is currently out of office.",
+      "Are you sure? Even the flowers look disappointed.",
+      "Error 404: 'No' not found in my heart.",
+      "Okay, bold move. The Yes button is growing stronger.",
+      "Last chance before I eat the chocolates myself."
+    ];
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    function handleNo(e) {
+      e.preventDefault();
+      teaseText.textContent = noLines[Math.min(noCount, noLines.length - 1)];
+      noCount += 1;
+
+      yesScale = Math.min(1.45, yesScale + 0.09);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      if (noCount >= 2) {
+        const dx = (Math.random() * 140 - 70).toFixed(0);
+        const dy = (Math.random() * 60 - 30).toFixed(0);
+        noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+      if (noCount >= 5) {
+        noBtn.textContent = "Fine, Yes";
+        noBtn.onclick = handleYes;
+      }
+    }
+
+    function spawnConfetti() {
+      const icons = ["🌸", "🍫", "💖", "✨", "🌹"];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti";
+        el.textContent = icons[Math.floor(Math.random() * icons.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.animationDuration = (2.2 + Math.random() * 2.2) + "s";
+        el.style.animationDelay = (Math.random() * 0.6) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }
+    }
+
+    function handleYes() {
+      askView.style.display = "none";
+      revealView.classList.add("show");
+      spawnConfetti();
+    }
+
+    noBtn.addEventListener("click", handleNo);
+    yesBtn.addEventListener("click", handleYes);
+    claimBtn.addEventListener("click", () => {
+      claimBox.style.display = "block";
+      claimBtn.textContent = "Reserved ✓";
+      claimBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>
